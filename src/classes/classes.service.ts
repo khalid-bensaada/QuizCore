@@ -77,4 +77,14 @@ export class ClassesService {
     await found.populate('members', 'name email');
     return found.members;
   }
+
+    async addMember(classId: string, learnerId: string) {
+    return this.classModel
+      .findByIdAndUpdate(
+        classId,
+        { $addToSet: { members: new Types.ObjectId(learnerId) } },
+        { new: true },
+      )
+      .exec();
+  }
 }

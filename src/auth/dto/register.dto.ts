@@ -1,20 +1,29 @@
-import { IsString ,IsNotEmpty , IsEmail, MinLength, IsEnum } from 'class-validator'
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  MinLength,
+} from 'class-validator';
 import { Role } from '../../common/enums/role.enum.js';
 
 export class RegisterDto {
+  @ApiProperty({ example: 'Teacher One' })
+  @IsString()
+  @IsNotEmpty()
+  name: string;
 
-    @IsString()
-    @IsNotEmpty()
-    name : string;
+  @ApiProperty({ example: 'teacher@test.com' })
+  @IsEmail()
+  email: string;
 
-    @IsEmail()
-    email : string;
+  @ApiProperty({ example: 'Password123!', minLength: 8 })
+  @IsString()
+  @MinLength(8)
+  password: string;
 
-    @IsString()
-    @MinLength(8)
-    password : string;
-
-    @IsEnum(Role)
-    @IsString()
-    role : string;
+  @ApiProperty({ enum: Role, example: Role.TEACHER })
+  @IsEnum(Role)
+  role: Role;
 }

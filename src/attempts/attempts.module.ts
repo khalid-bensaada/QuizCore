@@ -6,6 +6,7 @@ import { QuizzesModule } from '../quizzes/quizzes.module.js';
 import { AttemptsController } from './attempts.controller.js';
 import { AttemptsService } from './attempts.service.js';
 import { Attempt, AttemptSchema } from './schemas/attempt.schema.js';
+import { TeacherAttemptsController } from './teacher-attempts.controller.js';
 
 @Module({
   imports: [
@@ -14,7 +15,7 @@ import { Attempt, AttemptSchema } from './schemas/attempt.schema.js';
     ClassesModule,
     GradingModule,
   ],
-  controllers: [AttemptsController],
+  controllers: [AttemptsController, TeacherAttemptsController],
   providers: [AttemptsService],
 })
 export class AttemptsModule {}

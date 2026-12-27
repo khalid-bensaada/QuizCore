@@ -1,9 +1,3 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { QuizStatus } from '../common/enums/quiz-status.enum.js';
@@ -14,6 +8,14 @@ import { UpdateQuizDto } from './dto/update-quiz.dto.js';
 import { Quiz } from './schemas/quiz.schema.js';
 import type { QuizDocument } from './schemas/quiz.schema.js';
 import { assertValidQuestion } from './utils/assert-valid-question.js';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { toLearnerView } from './utils/to-learner-view.js';
 
 @Injectable()
 export class QuizzesService {
@@ -149,5 +151,45 @@ export class QuizzesService {
     quiz.status = QuizStatus.CLOSED;
 
     return quiz.save();
+  }
+
+  async findById(quizId: string) {
+    const quiz = await this.quizModel.findById(quizId).exec();
+
+    if (!quiz) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    return quiz;
+  }
+
+  async findPublishedForLearner(learnerId: string) {
+    const classes = await this.classesService.findAllByMember(learnerId);
+    const classIds = classes.map((item) => item._id);
+
+    const quizzes = await this.quizModel
+      .find({ class: { $in: classIds }, status: QuizStatus.PUBLISHED })
+      .exec();
+
+    return quizzes.map((quiz) => toLearnerView(quiz));
+  }
+
+  async findPublishedOneForLearner(quizId: string, learnerId: string) {
+    const quiz = await this.findById(quizId);
+
+    if (quiz.status !== QuizStatus.PUBLISHED) {
+      throw new NotFoundException('Quiz not found');
+    }
+
+    const isMember = await this.classesService.isMember(
+      quiz.class.toString(),
+      learnerId,
+    );
+
+    if (!isMember) {
+      throw new ForbiddenException('You are not a member of this class');
+    }
+
+    return toLearnerView(quiz);
   }
 }

@@ -78,7 +78,7 @@ export class ClassesService {
     return found.members;
   }
 
-    async addMember(classId: string, learnerId: string) {
+  async addMember(classId: string, learnerId: string) {
     return this.classModel
       .findByIdAndUpdate(
         classId,
@@ -86,5 +86,18 @@ export class ClassesService {
         { new: true },
       )
       .exec();
+  }
+
+  async isMember(classId: string, userId: string) {
+    const found = await this.classModel.exists({
+      _id: new Types.ObjectId(classId),
+      members: new Types.ObjectId(userId),
+    });
+
+    return found !== null;
+  }
+
+  async findAllByMember(userId: string) {
+    return this.classModel.find({ members: new Types.ObjectId(userId) }).exec();
   }
 }
